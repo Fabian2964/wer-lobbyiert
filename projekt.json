@@ -4,5 +4,5 @@
   "kernfrage": "Wer nimmt Einfluss auf die Gesetze, die mich betreffen, und was macht mein Arbeitgeber, mein Verband oder meine Branche in Berlin und Brüssel?",
   "eingabe": "Ein Suchfeld für Firma, Verband, Thema oder Gesetz",
   "zusatznutzen": "Eine deutsche Suche über das Lobbyregister des Bundestags und das EU-Transparenzregister zugleich, mit Forderungen je Gesetz, Treffen mit der EU-Kommission und gekennzeichneten Eingabefehlern",
-  "freigabe": null
+  "freigabe": { "von": "Fabian", "am": "2026-12-26", "trotzOffenerLizenz": ["lobbyregister"] }
 }

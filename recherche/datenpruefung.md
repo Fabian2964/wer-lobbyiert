@@ -52,7 +52,7 @@ Ausnahmen von der Eintragungspflicht, Stufen von 10.000 Euro und die Fünfjahres
 
 ## Nicht abschließend geprüft
 
-- **Lizenz des Lobbyregisters:** Der Bundestag bietet die Daten über eine offene Schnittstelle an, nennt aber keine Lizenz. Vor der Veröffentlichung klären.
+- **Lizenz des Lobbyregisters:** Der Bundestag bietet die Daten über eine offene Schnittstelle an, nennt aber keine Lizenz. Fabian hat die Veröffentlichung am 26. Dezember 2026 in Kenntnis dieser offenen Frage freigegeben. Weiter zu klären.
 - **Selbstauskünfte:** Ob die gemeldeten Beträge stimmen, kann die Seite nicht prüfen. Sie sagt das.
 - **Verbindungen der Register:** Alle 162 Verbindungen über die Internetadresse wurden durchgesehen, keine war offensichtlich falsch. Einige führen zu einer Schwesterfirma, deshalb steht dort der Name aus dem EU-Register. Die 1.011 über gleiche Namen sind nicht einzeln geprüft. Fehlende Verbindungen sind möglich.
 - **Links ins EU-Register:** Die Zielseite antwortet, der Eintrag selbst wird dort per Skript nachgeladen und ließ sich hier nicht anzeigen. Einmal im Browser anklicken.
