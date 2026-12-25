@@ -1,0 +1,47 @@
+[
+ {
+  "id": "lobbyregister",
+  "name": "Lobbyregister für die Interessenvertretung gegenüber dem Deutschen Bundestag und der Bundesregierung",
+  "url": "https://www.lobbyregister.bundestag.de/",
+  "rolle": "Hauptdaten",
+  "lizenz": {
+   "name": "keine ausdrückliche Lizenz, öffentliches Register mit offener Schnittstelle",
+   "url": "https://www.lobbyregister.bundestag.de/informationen-und-hilfe/open-data-1049716",
+   "status": "prüfen"
+  },
+  "stand": "2026-12-25",
+  "abgerufen": "2026-12-25",
+  "rhythmus": "laufend",
+  "hoechstalterMonate": 2
+ },
+ {
+  "id": "eu-register",
+  "name": "Transparenzregister der Europäischen Union",
+  "url": "https://data.europa.eu/data/datasets/transparency-register",
+  "rolle": "Hauptdaten",
+  "lizenz": {
+   "name": "Weiterverwendung nach Beschluss 2011/833/EU, mit Quellenangabe",
+   "url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
+   "status": "frei"
+  },
+  "stand": "2026-12-25",
+  "abgerufen": "2026-12-25",
+  "rhythmus": "täglich",
+  "hoechstalterMonate": 2
+ },
+ {
+  "id": "eu-treffen",
+  "name": "Treffen der Europäischen Kommission mit Interessenvertretern",
+  "url": "https://data.europa.eu/data/datasets/european-commission-meetings-with-interest-representatives",
+  "rolle": "Hauptdaten",
+  "lizenz": {
+   "name": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/deed.de",
+   "status": "frei"
+  },
+  "stand": "2026-12-25",
+  "abgerufen": "2026-12-25",
+  "rhythmus": "täglich",
+  "hoechstalterMonate": 2
+ }
+]

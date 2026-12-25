@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Welche Firmen und Verbände in Berlin und Brüssel Einfluss nehmen, was sie dafür ausgeben und was sie fordern.">
+<title>Wer lobbyiert?</title>
+<link rel="icon" href="symbol.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Wer lobbyiert?</h1>
+  <p>Wer in Berlin und Brüssel Einfluss auf Gesetze nimmt, was das kostet und was gefordert wird.</p>
+  <p id="umfang" class="umfang"></p>
+</header>
+<p id="warnung" class="karte warnung" role="status" hidden>Diese Daten sind älter als vorgesehen. Bitte nutzen Sie das Ergebnis nur als Anhaltspunkt.</p>
+
+<form id="form" role="search" autocomplete="off" novalidate>
+  <label for="eingabe">Firma, Verband, Thema oder Gesetz</label>
+  <div class="suchfeld">
+    <input id="eingabe" type="text" role="combobox" aria-expanded="false" aria-controls="vorschlaege" aria-autocomplete="list" placeholder="z. B. Ihr Arbeitgeber" enterkeyhint="search" spellcheck="false">
+    <button id="leeren" type="button" aria-label="Eingabe löschen" hidden><span aria-hidden="true">×</span></button>
+    <ul id="vorschlaege" role="listbox" aria-label="Vorschläge" hidden></ul>
+  </div>
+  <p id="beispiele" class="beispiele"></p>
+</form>
+<p id="meldung" class="nur-vorlesen" role="status"></p>
+
+<section id="ergebnis" aria-label="Ergebnis" tabindex="-1" hidden></section>
+
+<section id="start" aria-labelledby="start-titel">
+  <h2 id="start-titel">Die Größten im Vergleich</h2>
+  <fieldset class="segment" id="listen">
+    <legend class="nur-vorlesen">Rangliste wählen</legend>
+    <label><input type="radio" name="liste" value="berlin" checked><span>Berlin</span></label>
+    <label><input type="radio" name="liste" value="bruessel"><span>Brüssel</span></label>
+    <label><input type="radio" name="liste" value="treffen"><span>Treffen</span></label>
+    <label><input type="radio" name="liste" value="gesetze"><span>Gesetze</span></label>
+  </fieldset>
+  <div class="karte">
+    <p id="liste-text"></p>
+    <label class="filter" id="filter-feld">Zeigen <select id="filter"></select></label>
+    <ol id="liste" class="rangliste"></ol>
+    <button id="liste-mehr" class="mehr-knopf" type="button">Mehr zeigen</button>
+    <p id="liste-hinweis" class="hinweis"></p>
+  </div>
+</section>
+
+<details class="methodik">
+  <summary>Methodik, Quellen und Grenzen</summary>
+  <h3>Was die Zahlen bedeuten</h3>
+  <p>Alle Angaben haben die Organisationen selbst in die amtlichen Register eingetragen. Die Register prüfen sie nicht vollständig. Wer viel angibt, lobbyiert also nicht unbedingt mehr als jemand, der eng rechnet.</p>
+  <p><strong>Berlin:</strong> Ausgaben für Interessenvertretung gegenüber Bundestag und Bundesregierung im letzten gemeldeten Geschäftsjahr. Das Register nennt sie in Stufen von 10.000 Euro. Gezeigt wird die obere Grenze der Stufe.</p>
+  <p><strong>Brüssel:</strong> Ausgaben für Interessenvertretung gegenüber den Einrichtungen der EU, gemeldet als Spanne. Gemeinnützige Organisationen nennen dort nur ihren Gesamtetat, Beratungen und Kanzleien nur die Einnahmen von Kunden. Bei beiden zeigt die Seite deshalb keine Ausgaben.</p>
+  <p><strong>Nicht zusammenzählen:</strong> Berlin und Brüssel folgen verschiedenen Regeln und können sich überschneiden. Beauftragt eine Firma eine Agentur, kann dasselbe Geld bei beiden stehen.</p>
+  <p><strong>Treffen:</strong> Treffen mit Mitgliedern der EU-Kommission und ihren Kabinetten sowie mit den Fachabteilungen, soweit die Kommission sie seit 1. Dezember 2024 veröffentlicht hat. Nahmen mehrere Organisationen teil, zählt das Treffen bei jeder. Eine solche Liste gibt es für Bundesregierung und Bundestag nicht.</p>
+  <h3>Wer fehlt</h3>
+  <p>Gewerkschaften, Arbeitgeberverbände, Kirchen, Parteien, kommunale Spitzenverbände und öffentliche Stellen sind für ihre eigentlichen Aufgaben <a href="https://www.gesetze-im-internet.de/lobbyrg/__2.html" rel="noopener" target="_blank">nach § 2 des Lobbyregistergesetzes</a> von der Eintragung in Berlin befreit. Freiwillig ist sie möglich. In Brüssel ist die Eintragung freiwillig, für viele Treffen aber Voraussetzung.</p>
+  <p id="personen-text"></p>
+  <h3>So sind beide Register verbunden</h3>
+  <p id="verbindung-text"></p>
+  <h3>Auffällige Angaben</h3>
+  <p>Springt ein Betrag ab 500.000 Euro auf mehr als das Zehnfache des Vorjahrs, oder liegt er ohne Vergleichswert über drei Millionen Euro je Vollzeitstelle, kann ein Eingabefehler vorliegen. Die Seite zeigt die Angabe mit Hinweis und lässt sie aus der Rangliste.</p>
+  <h3>Forderungen</h3>
+  <p>Die Titel stammen von den Organisationen und sind nicht geprüft. Welche Gesetze betroffen sind, haben sie ebenfalls selbst angegeben. Beträge gelten immer für die gesamte Interessenvertretung, nie für ein einzelnes Gesetz.</p>
+  <h3>Quellen</h3>
+  <ul id="quellen"></ul>
+  <p>Ihre Eingaben bleiben auf Ihrem Gerät.</p>
+</details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
