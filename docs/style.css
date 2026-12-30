@@ -37,6 +37,8 @@ header .umfang{font-size:15px;margin-top:8px;min-height:21px}
 .beispiele{color:var(--grau);font-size:15px;margin-top:8px;min-height:44px}
 .beispiele button{font:inherit;min-height:44px;padding:0 8px;background:none;border:0;color:var(--blau);cursor:pointer}
 
+.suchhinweis:not(:empty){margin-top:8px;font-size:15px}
+
 /* Auswahl */
 .segment{display:flex;background:var(--feld);border:0;border-radius:11px;padding:2px;margin:0 0 12px;min-width:0}
 .segment label{flex:1 1 auto;position:relative}
@@ -86,7 +88,7 @@ select{font:inherit;min-height:44px;max-width:100%;min-width:0;color:var(--blau)
 dl{margin:12px 0 0}
 .zeile{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linie)}
 .zeile dt small{display:block}
-.zeile dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.zeile dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .quelle{font-size:15px;margin-top:4px}
 .quelle a{display:inline-flex;align-items:center;min-height:44px}
 .liste{list-style:none;margin:0;padding:0}
@@ -96,6 +98,15 @@ dl{margin:12px 0 0}
 .eintrag .oben{display:flex;justify-content:space-between;gap:12px;font-weight:600}
 .forderung{font-size:15px;padding-left:12px;border-left:3px solid var(--linie)}
 
+.personen{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){.personen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.person h3{margin:0;font-size:19px}
+.person h3 a{display:flex;align-items:center;min-height:44px}
+.fakt{margin-top:8px;font-size:15px;overflow-wrap:break-word;hyphens:auto}
+.eintrag.ganz{text-decoration:none;min-height:44px}
+.eintrag.ganz .neben{color:var(--grau)}
+.ohne+.unter{margin-top:2px}
+
 /* Methodik */
 details{margin-top:32px}
 summary{min-height:44px;padding:11px 16px;cursor:pointer;color:var(--blau)}
@@ -104,3 +115,5 @@ details ul{padding-left:34px}
 details li{margin-bottom:6px}
 details>:last-child{padding-bottom:16px}
 @media (forced-colors:active){.fuellung,.ort::before{forced-color-adjust:none}}
+footer{margin-top:20px;padding:0 16px;color:var(--grau);font-size:15px}
+footer a{display:inline-flex;align-items:center;min-height:44px}

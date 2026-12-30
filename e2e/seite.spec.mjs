@@ -44,7 +44,7 @@ const ergebnis = page => page.locator("#ergebnis");
 async function sucht(page, wort) {
   await page.goto("/");
   await expect(page.locator("body[data-bereit]")).toBeAttached();
-  await page.getByRole("combobox", { name: "Firma, Verband, Thema oder Gesetz" }).fill(wort);
+  await page.getByRole("combobox", { name: "Wohnort, Abgeordnete, Firma oder Gesetz" }).fill(wort);
 }
 
 test("Firma eingeben, Berlin und Brüssel nebeneinander sehen", async ({ page }) => {
@@ -96,7 +96,7 @@ test("auffällige Angabe ist gekennzeichnet und fehlt in der Rangliste", async (
 test("Ranglisten wechseln, filtern und verlängern", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#liste li")).toHaveCount(10);
-  for (const name of ["Brüssel", "Treffen", "Gesetze", "Berlin"]) {
+  for (const name of ["Brüssel", "Treffen", "Gesetze", "Posten", "Berlin"]) {
     await page.getByRole("radio", { name }).check();
     await expect(page.locator("#liste li")).toHaveCount(10);
   }
@@ -107,15 +107,53 @@ test("Ranglisten wechseln, filtern und verlängern", async ({ page }) => {
 });
 
 test("unbekannte oder verstümmelte Adresse führt zur Übersicht", async ({ page }) => {
-  for (const adresse of ["/#o=R999999", "/#s=%E0%A4%A"]) {
+  for (const adresse of ["/#o=R999999", "/#s=%E0%A4%A", "/#a=1", "/#w=999", "/#l=xyz"]) {
     await page.goto(adresse);
     await expect(page.locator("#liste li")).toHaveCount(10);
     await page.goto("about:blank");
   }
 });
 
+test("Wohnort eingeben, Wahlkreis wählen, eigene Abgeordnete und deren Posten sehen", async ({ page }) => {
+  await sucht(page, "Köln");
+  await expect(page.locator("body[data-orte]")).toBeAttached();
+  await page.getByRole("option", { name: /^Köln\s*Nordrhein-Westfalen/ }).click();
+  await expect(ergebnis(page).getByRole("heading", { name: "Köln", exact: true })).toBeFocused();
+  await expect(ergebnis(page).getByRole("heading", { name: "Wer aus Köln lobbyiert" })).toBeVisible();
+  await ergebnis(page).getByRole("link", { name: /^Köln II / }).click();
+  await expect(ergebnis(page)).toContainText("Wahlkreis 93");
+  await ergebnis(page).locator(".person a").first().click();
+  await expect(ergebnis(page).getByRole("heading", { name: "Einkünfte neben dem Mandat" })).toBeVisible();
+  await expect(ergebnis(page).getByRole("link", { name: /abgeordnetenwatch/ })).toHaveAttribute("href", /^https:\/\/www\.abgeordnetenwatch\.de\/profile\//);
+});
+
+test("Postleitzahl führt zum Ort, unbekannte zu einem Hinweis", async ({ page }) => {
+  await sucht(page, "67227");
+  await page.getByRole("option", { name: /^Frankenthal/ }).click();
+  await expect(ergebnis(page).getByRole("heading", { name: "Ihre Abgeordneten" })).toBeVisible();
+  await sucht(page, "00000");
+  await expect(page.getByText("Bitte geben Sie den Ortsnamen ein.")).toBeVisible();
+});
+
+test("Organisation zeigt Abgeordnete, von dort geht es zur Person und zurück", async ({ page }) => {
+  await page.goto("/#o=R000328");
+  const karte = ergebnis(page).locator("h2:text('Abgeordnete mit Verbindung hierher') + .karte");
+  const name = await karte.locator("a").first().textContent();
+  await karte.locator("a").first().click();
+  await expect(ergebnis(page).locator(".titel")).toHaveText(name);
+  await expect(ergebnis(page).locator('a[href="#o=R000328"]').first()).toBeVisible();
+});
+
+test("Wahlkreis ohne Abgeordnete sagt das", async ({ page, request }) => {
+  const [leute, kreise] = await Promise.all(["abgeordnete", "wahlkreise"].map(async d => (await request.get(`/daten/${d}.json`)).json()));
+  const leer = kreise.find(k => !leute.some(a => a.wk === k.nr));
+  test.skip(!leer, "jeder Wahlkreis ist vertreten");
+  await page.goto(`/#w=${leer.nr}`);
+  await expect(ergebnis(page)).toContainText("zurzeit niemand im Bundestag");
+});
+
 // Ergebnisansichten durchlaufen dieselben Prüfungen wie die Startseite.
-for (const [name, adresse] of [["firma", "/#o=R001681"], ["gesetz", "/#t=g3ae653bc8c"]]) for (const farbe of ["light", "dark"])
+for (const [name, adresse] of [["firma", "/#o=R001681"], ["gesetz", "/#t=g3ae653bc8c"], ["ort", "/#l=05315000"], ["wahlkreis", "/#w=107"], ["person", "/#a=79103"], ["posten", "/#o=R000328"]]) for (const farbe of ["light", "dark"])
   test(`Ansicht ${name} ist barrierefrei, passt auf 320 Pixel und liegt als Bild vor (${farbe})`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: farbe, reducedMotion: "reduce" });
     await page.goto(adresse);

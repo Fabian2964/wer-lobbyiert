@@ -1,8 +1,8 @@
 {
   "id": "wer-lobbyiert",
   "titel": "Wer lobbyiert?",
-  "kernfrage": "Wer nimmt Einfluss auf die Gesetze, die mich betreffen, und was macht mein Arbeitgeber, mein Verband oder meine Branche in Berlin und Brüssel?",
-  "eingabe": "Ein Suchfeld für Firma, Verband, Thema oder Gesetz",
-  "zusatznutzen": "Eine deutsche Suche über das Lobbyregister des Bundestags und das EU-Transparenzregister zugleich, mit Forderungen je Gesetz, Treffen mit der EU-Kommission und gekennzeichneten Eingabefehlern",
+  "kernfrage": "Wer nimmt Einfluss auf die Gesetze, die mich betreffen, und welche Verbindungen haben die Abgeordneten aus meinem Wahlkreis zu Lobbyorganisationen?",
+  "eingabe": "Ein Suchfeld für Wohnort oder Postleitzahl, Abgeordnete, Firma, Verband, Thema oder Gesetz",
+  "zusatznutzen": "Eine deutsche Suche über das Lobbyregister des Bundestags und das EU-Transparenzregister zugleich, verbunden mit den Posten und Einkünften der eigenen Abgeordneten, mit Forderungen je Gesetz, Treffen mit der EU-Kommission und gekennzeichneten Eingabefehlern",
   "freigabe": { "von": "Fabian", "am": "2026-12-26", "trotzOffenerLizenz": ["lobbyregister"] }
 }

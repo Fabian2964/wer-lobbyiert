@@ -23,6 +23,7 @@
 "R000654":[1,["Vorschläge zur Ausgestaltung des EU Cloud and AI Development Act (CADA)"]],
 "R000658":[1,["Schnellstmöglicher Einsatz von KI bei den Strafverfolgunsbehörden"]],
 "R000672":[44,["Angemessene Überarbeitung des Katalogs von Sicherheitsanforderungen im TKG","Einführung eines Infrastruktur-Zukunftsgesetzes","Ausgestaltung des nachgeordneten Bereichs des BMDS"]],
+"R000684":[1,["Digitale Souveränität und resiliente Systeme verbessern"]],
 "R000709":[1,["Verbesserung der Rahmenbedingungen für KMU bei der Finanzdigitalisierung"]],
 "R000712":[1,["Umsetzung des Gesetzes zur NIS-2-Richtlinie (NIS2UmsuCG)"]],
 "R000756":[1,["Keine Einführung einer Digitalsteuer/-abgabe für Techonologie-Unternehmen"]],
@@ -91,7 +92,7 @@
 "R002160":[2,["NIS2-Umsetzungs- und Cybersicherheitsstärkungsgesetz (NIS2UmsuCG): Harmonisierung und Vereinfachung des Anwendungsbereiches","EU Kommission Weißbuch: Keine bestehende sektorspezifische Regulierung für Cloud-Dienste"]],
 "R002174":[1,["Technologieneutrale Beschaffung und digitale Souveränität im öffentlichen Sektor"]],
 "R002215":[11,["Stärkung des sektorübergreifenden KRITIS-Schutzes und dezentrale Ausgestaltung des Gigabit-Grundbuchs","Verbesserung der regulatorischen und infrastrukturellen Rahmenbedingungen für nachhaltige und wettbewerbsfähige Rechenzentren in Deutschland","Ausgestaltung der gesetzlichen Rahmenbedingungen für den Glasfaserausbau in Gebäuden (Netzebene 4)"]],
-"R002228":[10,["Praxistaugliche und DSGVO-konforme Entwicklung des Gesetzes gegen digitale Gewalt","Änderung des Jugendschutzgesetzes zum Schutz von Kindern und Jugendlichen im Internet","Entwicklung praktischer und wirksamer Durchführungsrichlinien zu der EU-Urheberrechtsrichtlinie"]],
+"R002228":[12,["Technologieneutrale Änderung des § 8 TDDDG zum Schutz vor digitaler Gewalt unter Vermeidung eines faktischen Verbots von KI-Brillen","Digitaler Medien-Staatsvertrag: Positionierung zu Vorgaben betreffend KI, Plattformen, Must-Carry, Public Value und Sichtbarkeit und Auffindbarkeit","Praxistaugliche und DSGVO-konforme Entwicklung des Gesetzes gegen digitale Gewalt"]],
 "R002231":[1,["Novellierung des Filmförderungsgesetzes (FFG-Novelle)"]],
 "R002241":[1,["Interessenvertretung für deutschlandweite Verträge zur IT-Netzanbindung von Unternehmensstandorten"]],
 "R002277":[5,["Öffentlich-Rechtlicher Vertrag zur Sicherheit von Mobilfunknetzen: Fortbestand sichern","Mobilfunkfrequenzen: weitere Bereitstellung","DNA: Modernisierung im Bereich der europ. TK-Regulierung"]],
@@ -198,6 +199,6 @@
 "R008172":[1,["A smarter ban"]],
 "R008199":[4,["Zerlegung der Gewerbesteuer gemäß § 33 GewStG","Cybersicherheit / Zertifizierungsanforderungen (BSI, NIS2, C5)","Europäisches Cloud- und KI-Ökosystem / European Cloud and AI Development Act"]],
 "R008247":[3,["Konkretisierung des Open-Source-Vorrangs in der Bundesverwaltung","Überprüfung des EU-US Data Privacy Framework","Verankerung souveräner Videokonferenz- und Kollaborationsdienste im Deutschland-Stack"]],
-"R008298":[1,["Absicherung freier Fotograf:innen: KSK und Altersvorsorge, Urheberrecht bei KI, faire Lizenzvergütung, Kennzeichnung echter Fotografie"]],
+"R008298":[1,["Absicherung freier Fotograf:innen: KSK, Altersvorsorge, Urheberrechtsschutz vor KI-Training, faire Lizenzvergütung, Kennzeichnung echter Fotografie"]],
 "R008320":[2,["Umsetzung der Europäischen Digital Regulierungen zu KI (Verordnung EU 2024/1689) und Datenökonomie (Verordnung EU 2023/2854)","Delegierte und implementierende Verordnungen zur EU-Verordnung 2024/2847 zur Cybersicherheit von Produkten mit digitalen Elementen"]]
 }

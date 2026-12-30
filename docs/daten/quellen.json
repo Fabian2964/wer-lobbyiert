@@ -9,8 +9,8 @@
    "url": "https://www.lobbyregister.bundestag.de/informationen-und-hilfe/open-data-1049716",
    "status": "prüfen"
   },
-  "stand": "2026-12-25",
-  "abgerufen": "2026-12-25",
+  "stand": "2026-12-30",
+  "abgerufen": "2026-12-30",
   "rhythmus": "laufend",
   "hoechstalterMonate": 2
  },
@@ -24,8 +24,8 @@
    "url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
    "status": "frei"
   },
-  "stand": "2026-12-25",
-  "abgerufen": "2026-12-25",
+  "stand": "2026-12-29",
+  "abgerufen": "2026-12-30",
   "rhythmus": "täglich",
   "hoechstalterMonate": 2
  },
@@ -39,9 +39,54 @@
    "url": "https://creativecommons.org/licenses/by/4.0/deed.de",
    "status": "frei"
   },
-  "stand": "2026-12-25",
-  "abgerufen": "2026-12-25",
+  "stand": "2026-12-29",
+  "abgerufen": "2026-12-30",
   "rhythmus": "täglich",
   "hoechstalterMonate": 2
+ },
+ {
+  "id": "abgeordnete",
+  "name": "Mandate und Nebentätigkeiten von abgeordnetenwatch.de, nach den Angaben beim Bundestag",
+  "url": "https://www.abgeordnetenwatch.de/api",
+  "rolle": "Hauptdaten",
+  "lizenz": {
+   "name": "CC0 1.0",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+   "status": "frei"
+  },
+  "stand": "2026-12-30",
+  "abgerufen": "2026-12-30",
+  "rhythmus": "laufend",
+  "hoechstalterMonate": 2
+ },
+ {
+  "id": "wahlkreise",
+  "name": "© Die Bundeswahlleiterin, Statistisches Bundesamt, Wiesbaden 2024: Wahlkreise und zugeordnete Gemeinden",
+  "url": "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/wahlkreiseinteilung/downloads.html",
+  "rolle": "Ergänzung",
+  "lizenz": {
+   "name": "Datenlizenz Deutschland, Namensnennung 2.0",
+   "url": "https://www.govdata.de/dl-de/by-2-0",
+   "status": "frei"
+  },
+  "stand": "2024-11-30",
+  "abgerufen": "2026-12-30",
+  "rhythmus": "zu jeder Bundestagswahl",
+  "hoechstalterMonate": 60
+ },
+ {
+  "id": "postleitzahlen",
+  "name": "Postleitzahlen der Gemeinden aus Wikidata",
+  "url": "https://www.wikidata.org/wiki/Property:P281",
+  "rolle": "Ergänzung",
+  "lizenz": {
+   "name": "CC0 1.0",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+   "status": "frei"
+  },
+  "stand": "2026-12-30",
+  "abgerufen": "2026-12-30",
+  "rhythmus": "laufend",
+  "hoechstalterMonate": 60
  }
 ]

@@ -1,14 +1,17 @@
 {
- "aktive": 6411,
+ "aktive": 6412,
  "organisationen": 6150,
- "einzelpersonen": 261,
- "euGesamt": 18283,
- "euDeutsch": 2254,
- "verbunden": 1236,
+ "einzelpersonen": 262,
+ "euGesamt": 18292,
+ "euDeutsch": 2256,
+ "verbunden": 1238,
  "wege": {
   "netz": 162,
-  "name": 1011,
+  "name": 1013,
   "hand": 63
  },
- "vorhaben": 24582
+ "vorhaben": 24638,
+ "abgeordnete": 630,
+ "mitPosten": 239,
+ "mitZuwendung": 1632
 }

@@ -29,6 +29,15 @@ export const artEu = text => art(ART_EU, text);
 // ---------- Lobbyregister des Bundestags ----------
 export const vorjahr = r => [r.financialExpenses?.financialExpensesEuro?.to ?? null, r.financialExpenses?.relatedFiscalYearEnd?.slice(0, 7) ?? null];
 
+// Geld von Bund, Ländern, Gemeinden und EU im letzten gemeldeten Geschäftsjahr. Wie bei den Ausgaben zählt die obere Grenze der Stufe.
+export function zuwendungen(r) {
+  const p = r.publicAllowances, liste = (p?.publicAllowances ?? []).map(a => [sauber(a.name), a.publicAllowanceEuro?.to ?? 0, sauber(a.description)?.slice(0, 160) ?? null]);
+  if (!liste.length) return null;
+  return { summe: liste.reduce((s, a) => s + a[1], 0), jahr: p.relatedFiscalYearEnd?.slice(0, 7) ?? null, liste: liste.sort((a, b) => b[1] - a[1]) };
+}
+// Fördersummen schwanken stark, etwa bei einem neuen Werk. Von selbst fällt deshalb nur ein Sprung auf mehr als das Hundertfache auf, alles andere steht in zuordnung.json.
+export const auffaelligeZuwendung = (summe, frueher) => summe >= 10_000_000 && frueher > 0 && summe > frueher * 100;
+
 // Offensichtliche Tippfehler nicht in Ranglisten zeigen: Sprung auf mehr als das Zehnfache
 // oder, ohne Vergleichswert, mehr als 3 Millionen Euro je Vollzeitstelle.
 export function auffaellig(betrag, fte, frueher) {
@@ -87,6 +96,7 @@ export function berlin(r, frueher) {
   return {
     zeile, vorhaben,
     web: (wer.contactDetails?.websites ?? []).map(w => w.website),
+    staat: zuwendungen(r),
     empfaenger: [...empfaenger].sort((a, b) => b[1] - a[1]).slice(0, 4),
   };
 }

@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Welche Firmen und Verbände in Berlin und Brüssel Einfluss nehmen, was sie dafür ausgeben und was sie fordern.">
+<meta name="description" content="Welche Firmen und Verbände Einfluss auf Gesetze nehmen, was sie dafür ausgeben und welche Abgeordneten aus Ihrem Wahlkreis dort einen Posten haben.">
 <title>Wer lobbyiert?</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Wer lobbyiert?">
+<meta property="og:description" content="Welche Firmen und Verbände Einfluss auf Gesetze nehmen, was sie dafür ausgeben und welche Abgeordneten aus Ihrem Wahlkreis dort einen Posten haben.">
+<meta property="og:url" content="https://fabian2964.github.io/wer-lobbyiert/">
+<meta property="og:image" content="https://fabian2964.github.io/wer-lobbyiert/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wer lobbyiert? Wohnort, Firma oder Gesetz eingeben">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="symbol.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,18 +24,19 @@
 <main>
 <header>
   <h1>Wer lobbyiert?</h1>
-  <p>Wer in Berlin und Brüssel Einfluss auf Gesetze nimmt, was das kostet und was gefordert wird.</p>
+  <p id="vorspann">Wer Einfluss auf Gesetze nimmt, was das kostet und welche Abgeordneten aus Ihrem Wahlkreis dort Posten haben.</p>
   <p id="umfang" class="umfang"></p>
 </header>
 <p id="warnung" class="karte warnung" role="status" hidden>Diese Daten sind älter als vorgesehen. Bitte nutzen Sie das Ergebnis nur als Anhaltspunkt.</p>
 
 <form id="form" role="search" autocomplete="off" novalidate>
-  <label for="eingabe">Firma, Verband, Thema oder Gesetz</label>
+  <label for="eingabe">Wohnort, Abgeordnete, Firma oder Gesetz</label>
   <div class="suchfeld">
-    <input id="eingabe" type="text" role="combobox" aria-expanded="false" aria-controls="vorschlaege" aria-autocomplete="list" placeholder="z. B. Ihr Arbeitgeber" enterkeyhint="search" spellcheck="false">
+    <input id="eingabe" type="text" role="combobox" aria-expanded="false" aria-controls="vorschlaege" aria-autocomplete="list" placeholder="z. B. Ihr Wohnort" enterkeyhint="search" spellcheck="false">
     <button id="leeren" type="button" aria-label="Eingabe löschen" hidden><span aria-hidden="true">×</span></button>
     <ul id="vorschlaege" role="listbox" aria-label="Vorschläge" hidden></ul>
   </div>
+  <p id="suchhinweis" class="suchhinweis" role="status"></p>
   <p id="beispiele" class="beispiele"></p>
 </form>
 <p id="meldung" class="nur-vorlesen" role="status"></p>
@@ -40,6 +51,7 @@
     <label><input type="radio" name="liste" value="bruessel"><span>Brüssel</span></label>
     <label><input type="radio" name="liste" value="treffen"><span>Treffen</span></label>
     <label><input type="radio" name="liste" value="gesetze"><span>Gesetze</span></label>
+    <label><input type="radio" name="liste" value="posten"><span>Posten</span></label>
   </fieldset>
   <div class="karte">
     <p id="liste-text"></p>
@@ -58,6 +70,12 @@
   <p><strong>Brüssel:</strong> Ausgaben für Interessenvertretung gegenüber den Einrichtungen der EU, gemeldet als Spanne. Gemeinnützige Organisationen nennen dort nur ihren Gesamtetat, Beratungen und Kanzleien nur die Einnahmen von Kunden. Bei beiden zeigt die Seite deshalb keine Ausgaben.</p>
   <p><strong>Nicht zusammenzählen:</strong> Berlin und Brüssel folgen verschiedenen Regeln und können sich überschneiden. Beauftragt eine Firma eine Agentur, kann dasselbe Geld bei beiden stehen.</p>
   <p><strong>Treffen:</strong> Treffen mit Mitgliedern der EU-Kommission und ihren Kabinetten sowie mit den Fachabteilungen, soweit die Kommission sie seit 1. Dezember 2024 veröffentlicht hat. Nahmen mehrere Organisationen teil, zählt das Treffen bei jeder. Eine solche Liste gibt es für Bundesregierung und Bundestag nicht.</p>
+  <p><strong>Geld vom Staat:</strong> Zuschüsse von Bund, Ländern, Gemeinden und EU, welche die Organisationen im Lobbyregister angeben. Das Geld ist fast nie für Lobbyarbeit bestimmt, sondern etwa für Forschung, Bahnstrecken oder Hilfsprojekte. Gezeigt wird die Summe der oberen Stufengrenzen. Eine Angabe von 178 Millionen Euro bei einer kleinen Gesellschaft haben wir als auffällig gekennzeichnet.</p>
+  <h3>Abgeordnete</h3>
+  <p>Abgeordnete müssen Nebentätigkeiten, Funktionen und Einkünfte von mehr als 1.000 Euro im Monat oder 3.000 Euro im Jahr dem Bundestag melden, <a href="https://www.gesetze-im-internet.de/abgg/__45.html" rel="noopener" target="_blank">so verlangt es das Abgeordnetengesetz</a>. Wir nutzen die Aufbereitung von abgeordnetenwatch.de. Beträge sind Bruttobeträge, bei Selbständigen der Umsatz und nicht der Gewinn, bei Beteiligungen die Gewinnausschüttung. Änderungen melden Abgeordnete oft erst nach Wochen.</p>
+  <p id="posten-text"></p>
+  <p>Eine Rangliste von Parteien oder Personen gibt es hier bewusst nicht. Die Zahl der Posten sagt nichts darüber, wie stark jemand beeinflusst wird. Wer sich mit wem trifft, veröffentlicht der Bundestag nicht.</p>
+  <p><strong>Wahlkreis:</strong> Gezeigt werden alle Abgeordneten, die in dem Wahlkreis kandidiert haben und im Bundestag sitzen, direkt gewählt oder über die Landesliste. Wer nur auf einer Landesliste stand, ist über den Namen zu finden.</p>
   <h3>Wer fehlt</h3>
   <p>Gewerkschaften, Arbeitgeberverbände, Kirchen, Parteien, kommunale Spitzenverbände und öffentliche Stellen sind für ihre eigentlichen Aufgaben <a href="https://www.gesetze-im-internet.de/lobbyrg/__2.html" rel="noopener" target="_blank">nach § 2 des Lobbyregistergesetzes</a> von der Eintragung in Berlin befreit. Freiwillig ist sie möglich. In Brüssel ist die Eintragung freiwillig, für viele Treffen aber Voraussetzung.</p>
   <p id="personen-text"></p>
@@ -71,6 +89,7 @@
   <ul id="quellen"></ul>
   <p>Ihre Eingaben bleiben auf Ihrem Gerät.</p>
 </details>
+<footer><p>Etwas stimmt nicht? <a href="https://github.com/fabian2964/wer-lobbyiert/issues" rel="noopener" target="_blank">Fehler melden<span class="nur-vorlesen"> (öffnet neues Fenster)</span></a></p></footer>
 </main>
 <script type="module" src="app.js"></script>
 </body>
