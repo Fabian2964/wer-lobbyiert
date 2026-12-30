@@ -97,3 +97,42 @@ test("Orte: alle 299 Wahlkreise erreichbar", () => {
   assert.equal(new Set(gemeinden.flatMap(o => o[3])).size, 299);
   assert.ok(gemeinden.every(o => o[4].length), "Ort ohne Postleitzahl");
 });
+
+test("Beschreibungen gehören zu vorhandenen Vorhaben", () => {
+  const akten = Object.assign({}, ...orte.map(d => lies(`vorhaben/${d}`)));
+  let mitText = 0;
+  for (const datei of readdirSync(new URL("../docs/daten/worte/", import.meta.url))) for (const [nr, worte] of Object.entries(lies(`worte/${datei}`))) {
+    assert.equal(`${fach(nr)}.json`, datei);
+    const da = new Set(akten[nr].v.map(v => v[0]));
+    for (const [rv, [text, pdf]] of Object.entries(worte)) {
+      assert.ok(da.has(rv), `${nr} ${rv}`);
+      assert.ok(!text || text.length <= 302, rv);
+      assert.ok(!pdf || /^[\w/.-]+\.pdf$/.test(pdf), `${rv}: ${pdf}`);
+      if (text) mitText++;
+    }
+  }
+  assert.ok(mitText > zahlen.vorhaben * 0.9, String(mitText));
+});
+
+test("Aufträge: Zähler in berlin.json passen, Beträge in Stufen", () => {
+  const auftraege = lies("auftraege.json"), k = new Map(), ag = new Map();
+  for (const [wer, nr, name, betrag, jahr] of auftraege) {
+    assert.ok(nummern.has(wer) && (nr ? nummern.has(nr) && nr !== wer : name), wer);
+    assert.ok(betrag === null || betrag % 10_000 === 0 && jahr, `${wer}: ${betrag}`);
+    k.set(wer, (k.get(wer) ?? new Set()).add(nr ?? name));
+    if (nr) ag.set(nr, (ag.get(nr) ?? new Set()).add(wer));
+  }
+  for (const b of berlin) assert.deepEqual([b.k, b.ag], [k.get(b.nr)?.size, ag.get(b.nr)?.size], b.nr);
+});
+
+test("Großspenden: über der Meldeschwelle, im Zeitraum, mit Beleg", () => {
+  const spenden = lies("spenden.json"), stand = lies("quellen.json").find(q => q.id === "parteispenden").stand;
+  assert.ok(spenden.length >= 227);
+  for (const s of spenden) {
+    assert.ok(s.b > 35_000 && s.b < 5_000_000 && s.t >= "2025-01-01" && s.t <= stand && /^2[01]\/\d+$/.test(s.d), JSON.stringify(s));
+    assert.ok(!s.nr || nummern.has(s.nr) && s.v, s.nr);
+  }
+  // Schreibweisen einer Partei dürfen nicht auseinanderlaufen.
+  const parteien = [...new Set(spenden.map(s => s.p))];
+  assert.equal(new Set(parteien.map(p => p.toLowerCase())).size, parteien.length);
+});

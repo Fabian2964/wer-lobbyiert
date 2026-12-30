@@ -120,5 +120,19 @@
   "bund_hinweis": "Vom Bund getragen oder gegründet. Abgeordnete sitzen dort meist im Auftrag des Parlaments, deshalb fehlen diese Organisationen in der Rangliste der Posten.",
   "bund": ["R001524", "R003336", "R005452", "R003826", "R001662", "R001379", "R001767", "R001532", "R005470", "R003540", "R004852", "R003986", "R005217", "R004258"],
   "zuwendung_auffaellig_hinweis": "Von Hand angesehen und unplausibel. R008182 meldet als kleine gemeinnützige Gesellschaft einen einzelnen Zuschuss von 178 Millionen Euro.",
-  "zuwendung_auffaellig": ["R008182"]
+  "zuwendung_auffaellig": ["R008182"],
+  "drucksachen_hinweis": "Unterrichtungen des Bundestags über Spenden von mehr als 35.000 Euro. Neue erscheinen etwa alle zwei Monate und stehen unter dip.bundestag.de, Suchwort Parteiengesetz. stand = Datum der jüngsten Drucksache. korrekturen = offensichtliche Tippfehler beim Eingang, Schlüssel aus Nummer und Datum.",
+  "drucksachen": { "stand": "2026-11-03", "korrekturen": { "21/8910 15.09.2029": "15.09.2026" }, "nummern": ["20/15153", "21/200", "21/977", "21/2215", "21/3536", "21/4050", "21/5085", "21/5550", "21/6910", "21/8340", "21/8910"] },
+  "spender_hinweis": "Spender, die selbst im Lobbyregister stehen. Nur dieselbe Rechtsperson, keine Schwesterfirmen.",
+  "spender": {
+    "Deutsche Vermögensberatung Aktiengesellschaft DVAG": "R005553",
+    "Deutsche Vermögensberatung AG": "R005553",
+    "Verband der Chemischen Industrie e. V. (VCI)": "R000476",
+    "Verband der Chemischen Industrie e.V. (VCI)": "R000476",
+    "Campact e. V.": "R000726",
+    "TRUMPF SE + Co. KG": "R000697",
+    "Bitpanda GmbH": "R007203",
+    "Schön Klinik SE": "R006938",
+    "Hagedorn Management GmbH": "R003786"
+  }
 }

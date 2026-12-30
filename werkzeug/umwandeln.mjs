@@ -81,7 +81,7 @@ export function berlin(r, frueher) {
   }
   const vorhaben = (r.regulatoryProjects?.regulatoryProjects ?? []).map(p => ({
     nr: p.regulatoryProjectNumber,
-    titel: sauber(p.title),
+    titel: titelRein(p.title),
     gesetze: (p.affectedLaws ?? []).map(g => ({ kurz: sauber(g.shortTitle), titel: sauber(g.title), url: g.url })),
     bereiche: (p.fieldsOfInterest ?? []).map(b => ({ code: b.code, name: b.de })),
   })).sort((a, b) => b.nr.localeCompare(a.nr));
@@ -97,8 +97,62 @@ export function berlin(r, frueher) {
     zeile, vorhaben,
     web: (wer.contactDetails?.websites ?? []).map(w => w.website),
     staat: zuwendungen(r),
+    worte: worte(r),
+    auftraege: auftraege(r),
     empfaenger: [...empfaenger].sort((a, b) => b[1] - a[1]).slice(0, 4),
   };
+}
+
+// Kürzt am Wortende. Die Originale sind bis zu 1.000 Zeichen lang und im Register verlinkt.
+export function kuerze(text, laenge) {
+  const t = sauber(text);
+  if (!t || t.length <= laenge) return t;
+  return t.slice(0, t.lastIndexOf(" ", laenge)).replace(/[\s,;:.(–-]+$/, "") + " …";
+}
+// Interne Zählnummern wie "24.002_" oder "SG2504290015 " vor dem Titel weglassen.
+export const titelRein = t => sauber(t)?.replace(/^(\d\d\.\d{3}_|SG\d{10} )\s*/, "") || null;
+
+// Was die Organisation selbst zu einem Vorhaben schreibt, dazu ihre neueste Stellungnahme: { Vorhaben: [Text, Datei] }
+export const MEDIEN = "https://www.lobbyregister.bundestag.de/media/";
+const nurWorte = t => t.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim();
+export function worte(r) {
+  const datei = new Map();
+  for (const s of r.statements?.statements ?? []) if (s.pdfUrl?.startsWith(MEDIEN)) datei.set(s.regulatoryProjectNumber, s.pdfUrl.slice(MEDIEN.length));
+  const ergebnis = {};
+  for (const p of r.regulatoryProjects?.regulatoryProjects ?? []) {
+    const text = kuerze(p.description, 300), pdf = datei.get(p.regulatoryProjectNumber);
+    const neu = text && nurWorte(text) !== nurWorte(titelRein(p.title) ?? "") ? text : null;
+    if (neu || pdf) ergebnis[p.regulatoryProjectNumber] = pdf ? [neu, pdf] : [neu];
+  }
+  return ergebnis;
+}
+
+// Aufträge anderer: [Agentur, R-Nummer oder null, Name, Betrag, Geschäftsjahr, Zweck]. Privatpersonen als Auftraggeber fehlen.
+// Der Betrag ist die obere Grenze der Stufe von 50.000 Euro. Steht bei mehreren Auftraggebern derselbe, kann er für alle zusammen gelten und fehlt.
+export function auftraege(r) {
+  return (r.contracts?.contracts ?? []).flatMap(k => {
+    const kunden = (k.clients?.clientOrganizations ?? []).filter(o => o.referenceRegisterNumber !== r.registerNumber);
+    const geld = kunden.map(o => o.financialResourcesReceived?.to || null);
+    return kunden.map((o, i) => {
+      const betrag = geld.filter(g => g === geld[i]).length > 1 ? null : geld[i];
+      return [r.registerNumber, o.referenceRegisterNumber ?? null, sauber(o.referenceName ?? o.name), betrag, betrag ? o.financialResourcesReceived.lastFiscalYearEnd?.slice(0, 7) ?? null : null, kuerze(k.description, 220)];
+    });
+  }).filter(a => a[2]);
+}
+
+// ---------- Großspenden an Parteien (Bundestagsdrucksachen) ----------
+const FIRMA = /GmbH|\b(AG|SE|KG|OHG|Aktiengesellschaft)\b|e\. ?V\.|\bVerband\b|stiftung\b|Kulturministeriet/i;
+const PARTEI = [[/GRÜNE/i, "Grüne"], [/^AfD$/i, "AfD"], [/^Volt/i, "Volt"], [/LINKE/i, "Die Linke"], [/Todenhöfer/i, "Team Todenhöfer"]];
+export function spende([partei, betrag, spender, eingang], drucksache, hand = {}) {
+  const b = Number(betrag.replace(/circa|Euro/g, "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".")), tage = [...eingang.matchAll(/(\d{1,2})\.(\d{1,2})\.\s*(\d{4})/g)];
+  if (!(b > 35_000) || !tage.length) throw new Error(`Drucksache ${drucksache}: Zeile nicht lesbar (${partei}, ${betrag}, ${eingang})`);
+  const [, tag, monat, jahr] = tage.at(-1), p = sauber(partei);
+  // Der Name endet vor der Anschrift. Was nach "c/o" steht, gehört nicht zum Spender.
+  const zeilen = spender.replace(/\s*c\/o[\s\S]*/, "").split("\n"), ende = zeilen.findIndex((z, i) => i > 0 && /\d/.test(z));
+  const name = sauber(zeilen.slice(0, ende < 0 ? undefined : ende).join(" ")).replace(/^Firma /, "").replace(/- (?=[A-ZÄÖÜ])/g, "-").replace(/[,/]$/, "");
+  // Privatpersonen nennt die Seite nicht mit Namen.
+  const v = /Sydslesvig/.test(name) ? "Staat Dänemark (Südschleswig-Ausschuss)" : FIRMA.test(name) ? name : null;
+  return { p: PARTEI.find(([muster]) => muster.test(p))?.[1] ?? p, b, ...(/circa/.test(betrag) ? { ca: 1 } : {}), t: `${jahr}-${monat.padStart(2, "0")}-${tag.padStart(2, "0")}`, v, ...(v && hand[v] ? { nr: hand[v] } : {}), d: drucksache };
 }
 
 // ---------- EU-Transparenzregister ----------

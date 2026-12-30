@@ -22,6 +22,10 @@
 | Posten und Einkünfte je Person, Abgeordnete je Organisation | zeigt die Verbindung in beide Richtungen | umgesetzt |
 | Geld vom Staat je Organisation | ordnet ein, wer zugleich gefördert wird | umgesetzt |
 | Organisationen am Wohnort | überraschende Nachbarn | umgesetzt |
+| Kurzbeschreibung und Stellungnahme je Forderung | macht knappe Titel verständlich, der Originaltext ist einen Klick entfernt | umgesetzt, Stufe 2 |
+| Auftraggeber von Agenturen, in beide Richtungen | zeigt, wer hinter einer Beratung steht | umgesetzt, Stufe 2 |
+| Großspenden je Partei und je Organisation | beantwortet die Frage nach Geld für Parteien mit belegten Fakten | umgesetzt, Stufe 2 |
+| Treffen der EU-Abgeordneten | weiterer Bezug zu Personen | nein, die Meldungen sind lückenhaft |
 | Rangliste: welche Partei wird am stärksten beeinflusst | klare Zuspitzung | nein, Posten messen keinen Einfluss, und Treffen veröffentlicht der Bundestag nicht |
 | Entwicklung über mehrere Jahre | Trends | später, das Lobbyregister reicht über die Schnittstelle nur 18 Monate zurück |
 | Summe aus Berlin und Brüssel | eine einzige Zahl | nein, die Regeln unterscheiden sich und Ausgaben können sich überschneiden |

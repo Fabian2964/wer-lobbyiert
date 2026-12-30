@@ -24,7 +24,7 @@
    "url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
    "status": "frei"
   },
-  "stand": "2026-12-29",
+  "stand": "2026-12-30",
   "abgerufen": "2026-12-30",
   "rhythmus": "täglich",
   "hoechstalterMonate": 2
@@ -88,5 +88,20 @@
   "abgerufen": "2026-12-30",
   "rhythmus": "laufend",
   "hoechstalterMonate": 60
+ },
+ {
+  "id": "parteispenden",
+  "name": "Deutscher Bundestag/Bundesrat – DIP: Drucksachen zu Parteispenden über 35.000 Euro, von uns ausgewertet und ohne Namen von Privatpersonen",
+  "url": "https://dip.bundestag.de/",
+  "rolle": "Ergänzung",
+  "lizenz": {
+   "name": "Nutzungsbedingungen des DIP, Bearbeitung mit Quellenangabe erlaubt",
+   "url": "https://dip.bundestag.de/documents/nutzungsbedingungen_dip.pdf",
+   "status": "frei"
+  },
+  "stand": "2026-11-03",
+  "abgerufen": "2026-12-30",
+  "rhythmus": "etwa alle zwei Monate",
+  "hoechstalterMonate": 6
  }
 ]

@@ -4,14 +4,16 @@
  "einzelpersonen": 262,
  "euGesamt": 18292,
  "euDeutsch": 2256,
- "verbunden": 1238,
+ "verbunden": 1239,
  "wege": {
   "netz": 162,
-  "name": 1013,
+  "name": 1014,
   "hand": 63
  },
  "vorhaben": 24638,
  "abgeordnete": 630,
  "mitPosten": 239,
+ "agenturen": 226,
+ "auftraege": 1452,
  "mitZuwendung": 1632
 }

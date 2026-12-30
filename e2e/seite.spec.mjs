@@ -107,7 +107,7 @@ test("Ranglisten wechseln, filtern und verlängern", async ({ page }) => {
 });
 
 test("unbekannte oder verstümmelte Adresse führt zur Übersicht", async ({ page }) => {
-  for (const adresse of ["/#o=R999999", "/#s=%E0%A4%A", "/#a=1", "/#w=999", "/#l=xyz"]) {
+  for (const adresse of ["/#o=R999999", "/#s=%E0%A4%A", "/#a=1", "/#w=999", "/#l=xyz", "/#p=xyz"]) {
     await page.goto(adresse);
     await expect(page.locator("#liste li")).toHaveCount(10);
     await page.goto("about:blank");
@@ -144,6 +144,32 @@ test("Organisation zeigt Abgeordnete, von dort geht es zur Person und zurück", 
   await expect(ergebnis(page).locator('a[href="#o=R000328"]').first()).toBeVisible();
 });
 
+test("Großspenden: von der Startseite zur Partei und zum Spender", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Großspenden an Parteien/ }).click();
+  await expect(ergebnis(page).getByRole("heading", { name: "Großspenden an Parteien" })).toBeFocused();
+  await ergebnis(page).getByRole("button", { name: /^CDU/ }).click();
+  await expect(ergebnis(page).getByRole("heading", { name: "Großspenden: CDU" })).toBeVisible();
+  await expect(ergebnis(page).getByRole("link", { name: /^Drucksache/ }).first()).toHaveAttribute("href", /^https:\/\/dserver\.bundestag\.de\/btd\/2[01]\/\d{3}\/\d{7}\.pdf$/);
+  await sucht(page, "Parteispenden");
+  await page.keyboard.press("Enter");
+  await expect(ergebnis(page)).toContainText("beweisen keinen Einfluss");
+  await page.goto("/#o=R005553");
+  await ergebnis(page).locator('a[href^="#p="]').first().click();
+  await expect(ergebnis(page).getByRole("button", { pressed: true })).toHaveCount(1);
+});
+
+test("Agentur führt zum Auftraggeber und zurück, Forderung mit Beschreibung und Stellungnahme", async ({ page }) => {
+  await page.goto("/#o=R002027");
+  const kunden = ergebnis(page).locator("h2:text('Für wen gearbeitet wird') + .karte");
+  await expect(kunden.locator("li")).toHaveCount(5);
+  await kunden.locator("a").first().click();
+  await expect(ergebnis(page).locator("h2:text('Wer im Auftrag lobbyiert') + .karte")).toContainText("von Beust");
+  await page.goto("/#o=R000888");
+  await expect(ergebnis(page).locator(".worte").first()).not.toBeEmpty();
+  await expect(ergebnis(page).getByRole("link", { name: /^Stellungnahme/ }).first()).toHaveAttribute("href", /^https:\/\/www\.lobbyregister\.bundestag\.de\/media\/.+\.pdf$/);
+});
+
 test("Wahlkreis ohne Abgeordnete sagt das", async ({ page, request }) => {
   const [leute, kreise] = await Promise.all(["abgeordnete", "wahlkreise"].map(async d => (await request.get(`/daten/${d}.json`)).json()));
   const leer = kreise.find(k => !leute.some(a => a.wk === k.nr));
@@ -153,7 +179,7 @@ test("Wahlkreis ohne Abgeordnete sagt das", async ({ page, request }) => {
 });
 
 // Ergebnisansichten durchlaufen dieselben Prüfungen wie die Startseite.
-for (const [name, adresse] of [["firma", "/#o=R001681"], ["gesetz", "/#t=g3ae653bc8c"], ["ort", "/#l=05315000"], ["wahlkreis", "/#w=107"], ["person", "/#a=79103"], ["posten", "/#o=R000328"]]) for (const farbe of ["light", "dark"])
+for (const [name, adresse] of [["firma", "/#o=R001681"], ["gesetz", "/#t=g3ae653bc8c"], ["ort", "/#l=05315000"], ["wahlkreis", "/#w=107"], ["person", "/#a=79103"], ["posten", "/#o=R000328"], ["spenden", "/#p=alle"], ["agentur", "/#o=R002027"], ["auftraggeber", "/#o=R000994"], ["spender", "/#o=R005553"]]) for (const farbe of ["light", "dark"])
   test(`Ansicht ${name} ist barrierefrei, passt auf 320 Pixel und liegt als Bild vor (${farbe})`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: farbe, reducedMotion: "reduce" });
     await page.goto(adresse);

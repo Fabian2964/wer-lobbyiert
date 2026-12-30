@@ -1,6 +1,7 @@
 import { standText, zuAlt } from "./aktuell.js";
 import { ansichtAbgeordnet, ansichtOrt, ansichtWahlkreis, karteAbgeordneteHier } from "./abgeordnete.js";
 import { aussen, balken, datum, h, kopf, kurzeListe, lade, mehrzahl, zeile } from "./bausteine.js";
+import { ansichtSpenden, karteAuftraege, karteSpenden } from "./geld.js";
 import { ARTEN, ARTEN_MEHRZAHL, FAECHER, aenderung, baueIndex, baueOrte, beteiligte, euro, fach, ganz, gespraech, jahrText, norm, platz, postenRang, rangliste, spanne, suche, sucheAlles, sucheVorhaben, verknuepfe } from "./rechnen.js";
 import { STICHWORTE } from "./stichworte.js";
 
@@ -8,14 +9,15 @@ const $ = id => document.getElementById(id);
 const REGISTER = "https://www.lobbyregister.bundestag.de/suche/";
 const EU_REGISTER = "https://transparency-register.europa.eu/apply-or-update/organisation-detail_de?id=";
 const VORHABEN = "https://www.lobbyregister.bundestag.de/inhalte-der-interessenvertretung/regelungsvorhabensuche/";
+const MEDIEN = "https://www.lobbyregister.bundestag.de/media/";
 const BEISPIELE = ["Köln", "Volkswagen", "ADAC", "Heizungsgesetz", "Rente"];
 
 const HEUTE = new Date().toISOString().slice(0, 10);
-let orgs, themen, index, zahlen, leute, kreise, verbindungen;
+let orgs, themen, index, zahlen, leute, kreise, verbindungen, spenden, standSpenden;
 // Die Liste aller Gemeinden ist groß und wird erst nach dem Start geladen.
 let orte = [];
 const ladeOrte = async () => orte.length ? orte : orte = baueOrte(await lade("orte.json"));
-const daten = () => ({ orgs, leute, kreise, verbindungen, orte, heute: HEUTE });
+const daten = () => ({ orgs, leute, kreise, verbindungen, orte, spenden, standSpenden, heute: HEUTE });
 
 // ---------- Start: Ranglisten ----------
 const LISTEN = {
@@ -100,17 +102,24 @@ async function zeigeOrg(o) {
     kopf(o.n, [ARTEN[o.a], o.b?.o ?? o.eu[0]?.o].filter(Boolean).join(" · ")),
     h("div", { class: "spalten" }, karteBerlin(o), karteBruessel(o)),
   ];
-  const [akte, treffen] = await Promise.all([
+  const [akte, worte, auftraege, treffen] = await Promise.all([
     o.b && (o.b.v || o.b.s || o.b.z) ? lade(`vorhaben/${fach(o.id)}.json`).then(f => f[o.id]) : null,
+    // Beschreibungen und Aufträge sind Zugaben: Fehlen sie, bleibt der Rest lesbar.
+    o.b?.v ? lade(`worte/${fach(o.id)}.json`).then(f => f[o.id] ?? {}).catch(() => ({})) : {},
+    o.b?.k || o.b?.ag ? lade("auftraege.json").catch(() => []) : [],
     o.eu.some(e => e.tk + e.tg) ? lade("treffen.json").then(alle => alle.filter(t => t.ids.some(id => o.eu.some(e => e.id === id)))) : [],
   ]);
   teile.push(...karteAbgeordneteHier(o, daten()));
+  teile.push(...karteAuftraege(o, auftraege, orgs));
   if (akte?.v.length) teile.push(h("h2", null, "Was gefordert wird"), h("div", { class: "karte" },
-    h("p", { class: "einleitung" }, `${ganz(akte.v.length)} Vorhaben im Lobbyregister${akte.v.length > 1 ? ", die neuesten zuerst" : ""}. Die Titel stammen von der Organisation.`),
+    h("p", { class: "einleitung" }, `${ganz(akte.v.length)} Vorhaben im Lobbyregister${akte.v.length > 1 ? ", die neuesten zuerst" : ""}. Titel und Beschreibungen stammen von der Organisation.`),
     kurzeListe("ul", akte.v, ([rv, titel, gesetze]) => h("div", { class: "eintrag" }, h("a", { href: VORHABEN + rv, rel: "noopener", target: "_blank" }, titel),
-      gesetze.length ? h("span", { class: "neben" }, gesetze.slice(0, 3).map(kurz).join(", ") + (gesetze.length > 3 ? ` und ${gesetze.length - 3} weitere` : "")) : null), 3, { class: "liste" })));
+      worte[rv]?.[0] ? h("span", { class: "worte" }, worte[rv][0]) : null,
+      gesetze.length ? h("span", { class: "neben" }, gesetze.slice(0, 3).map(kurz).join(", ") + (gesetze.length > 3 ? ` und ${gesetze.length - 3} weitere` : "")) : null,
+      worte[rv]?.[1] ? h("span", { class: "datei" }, aussen(MEDIEN + worte[rv][1], "Stellungnahme (PDF)")) : null), 3, { class: "liste" })));
   if (akte?.e.length) teile.push(h("h2", null, "Wer die Stellungnahmen bekam"), h("div", { class: "karte" }, h("ul", { class: "rangliste" },
     akte.e.map(([wer, n]) => h("li", null, h("div", null, h("span", { class: "name" }, wer), h("span", { class: "wert" }, ganz(n)), balken(n / akte.e[0][1], "berlin")))))));
+  teile.push(...karteSpenden(o, spenden));
   if (akte?.g && !o.b.zx) teile.push(h("h2", null, "Woher das Geld vom Staat kommt"), h("div", { class: "karte" },
     h("p", { class: "einleitung" }, akte.gn > akte.g.length ? `Die ${akte.g.length} größten von ${ganz(akte.gn)} Zuschüssen von Bund, Ländern, Gemeinden und EU.` : "Zuschüsse von Bund, Ländern, Gemeinden und EU, wie im Lobbyregister angegeben."),
     kurzeListe("ul", akte.g, ([wer, betrag, zweck]) => h("div", { class: "eintrag" }, h("span", { class: "oben" }, h("span", null, wer), h("span", { class: "wert" }, euro(betrag))), zweck ? h("span", { class: "neben" }, zweck.length >= 160 ? `${zweck} …` : zweck) : null), 3, { class: "liste" })));
@@ -154,12 +163,12 @@ async function zeigeSuche(wort) {
 // ---------- Adresse der Seite bestimmt die Ansicht, damit Zurück und Teilen funktionieren ----------
 let lauf = 0;
 async function zeigeAnsicht(fokus) {
-  const [, art, roh] = /^#([otsalw])=(.+)$/.exec(location.hash) ?? [], meiner = ++lauf;
+  const [, art, roh] = /^#([otsalwp])=(.+)$/.exec(location.hash) ?? [], meiner = ++lauf;
   let wert = null;
   try { wert = roh && decodeURIComponent(roh); } catch { /* verstümmelte Adresse: Startseite zeigen */ }
   if (art === "l") await ladeOrte().catch(console.error);
   if (meiner !== lauf) return;
-  const ziel = art === "a" ? leute.get(Number(wert)) : art === "w" ? kreise.get(Number(wert)) : art === "l" ? orte.find(o => o.id === wert) : art === "o" ? orgs.get(wert) : art === "t" ? themen.find(t => t.id === wert) : art === "s" ? wert : null;
+  const ziel = art === "a" ? leute.get(Number(wert)) : art === "w" ? kreise.get(Number(wert)) : art === "l" ? orte.find(o => o.id === wert) : art === "o" ? orgs.get(wert) : art === "t" ? themen.find(t => t.id === wert) : art === "s" ? wert : art === "p" && (wert === "alle" || spenden.some(s => s.p === wert)) ? { id: wert } : null;
   $("start").hidden = !!ziel;
   $("ergebnis").hidden = !ziel;
   $("vorspann").hidden = $("umfang").hidden = $("beispiele").hidden = !!ziel;
@@ -173,7 +182,7 @@ async function zeigeAnsicht(fokus) {
   $("ergebnis").setAttribute("aria-busy", "true");
   let teile;
   try {
-    teile = await ({ a: ansichtAbgeordnet, w: ansichtWahlkreis, l: ansichtOrt }[art]?.(ziel, daten()) ?? (art === "o" ? zeigeOrg(ziel) : art === "t" ? zeigeThema(ziel) : zeigeSuche(ziel)));
+    teile = await ({ a: ansichtAbgeordnet, w: ansichtWahlkreis, l: ansichtOrt, p: ansichtSpenden }[art]?.(ziel, daten()) ?? (art === "o" ? zeigeOrg(ziel) : art === "t" ? zeigeThema(ziel) : zeigeSuche(ziel)));
   } catch (fehler) {
     console.error(fehler);
     teile = [kopf("Das hat nicht geklappt", ""), h("p", { class: "karte" }, "Die Daten konnten nicht geladen werden. Bitte laden Sie die Seite neu.")];
@@ -187,11 +196,11 @@ async function zeigeAnsicht(fokus) {
 }
 
 // ---------- Suchfeld mit Vorschlägen ----------
-const TYP = { o: "Organisation", g: "Gesetz", b: "Thema", a: "im Bundestag", w: "Wahlkreis", l: "Wohnort" };
+const TYP = { o: "Organisation", g: "Gesetz", b: "Thema", a: "im Bundestag", w: "Wahlkreis", l: "Wohnort", p: "Parteispenden" };
 const beschriftung = x => x.t ? gesetzName(x.t) : x.n;
 const zusatz = x => x.typ === "l" ? x.lage : x.typ === "a" ? `${x.a.f}, ${TYP.a}` : x.typ === "w" ? `Wahlkreis ${x.id}` : TYP[x.typ];
 let treffer = [], aktiv = -1;
-const zielVon = x => x.typ === "s" ? `#s=${encodeURIComponent(x.n)}` : `#${x.t ? "t" : x.typ}=${x.id}`;
+const zielVon = x => x.typ === "s" ? `#s=${encodeURIComponent(x.n)}` : `#${x.t ? "t" : x.typ}=${encodeURIComponent(x.id)}`;
 function schliesse() {
   $("vorschlaege").hidden = true;
   $("eingabe").setAttribute("aria-expanded", "false");
@@ -255,15 +264,16 @@ function zeigeQuellen(quellen) {
   $("umfang").textContent = `${ganz(zahlen.organisationen)} Organisationen, ${ganz(zahlen.vorhaben)} Vorhaben, ${ganz(zahlen.abgeordnete)} Abgeordnete. Stand ${standText(quellen.filter(q => q.rolle === "Hauptdaten").map(q => q.stand).sort()[0])}.`;
   $("personen-text").textContent = `Im Lobbyregister stehen ${ganz(zahlen.aktive)} aktive Einträge. ${ganz(zahlen.einzelpersonen)} davon sind Einzelpersonen. Sie zeigen wir aus Datenschutzgründen nicht. Aus dem EU-Register sind Organisationen mit Sitz in Deutschland enthalten, dazu ausgewählte ausländische Konzerne mit Eintrag in Berlin.`;
   $("posten-text").textContent = `Von ${ganz(zahlen.abgeordnete)} Abgeordneten haben ${ganz(zahlen.mitPosten)} zurzeit mindestens einen Posten bei einer Organisation aus dem Lobbyregister. Zugeordnet wird über den Namen, in Einzelfällen von Hand. Ein Posten kann deshalb fehlen.`;
+  $("auftrag-text").textContent = `${ganz(zahlen.agenturen)} Organisationen, darunter viele Agenturen, nennen im Lobbyregister ${ganz(zahlen.auftraege)} Aufträge anderer. Der Zweck ist gekürzt. Nennt ein Auftrag mehrere Auftraggeber mit demselben Betrag, zeigen wir ihn nicht, weil er für alle zusammen gelten kann. Privatpersonen als Auftraggeber fehlen.`;
   $("verbindung-text").textContent = `Eine gemeinsame Kennung gibt es nicht. ${ganz(zahlen.verbunden)} Einträge haben wir verbunden: ${ganz(zahlen.wege.name)} über denselben Namen, ${ganz(zahlen.wege.netz)} über dieselbe Internetadresse und ${ganz(zahlen.wege.hand)} von Hand. Eine Verbindung kann im Einzelfall fehlen.`;
 }
 
 try {
-  const [berlin, bruessel, liste, quellen, z, mdb, wk, v] = await Promise.all(["berlin", "bruessel", "themen", "quellen", "zahlen", "abgeordnete", "wahlkreise", "verbindungen"].map(d => lade(`${d}.json`)));
-  themen = liste; zahlen = z; verbindungen = v;
+  const [berlin, bruessel, liste, quellen, z, mdb, wk, v, sp] = await Promise.all(["berlin", "bruessel", "themen", "quellen", "zahlen", "abgeordnete", "wahlkreise", "verbindungen", "spenden"].map(d => lade(`${d}.json`)));
+  themen = liste; zahlen = z; verbindungen = v; spenden = sp; standSpenden = quellen.find(q => q.id === "parteispenden").stand;
   leute = new Map(mdb.map(a => [a.id, a])); kreise = new Map(wk.map(k => [k.nr, k]));
   orgs = verknuepfe(berlin, bruessel);
-  index = baueIndex(orgs.values(), themen, mdb, wk);
+  index = baueIndex(orgs.values(), themen, mdb, wk, spenden);
   zeigeQuellen(quellen);
   $("beispiele").append("Beispiele: ", ...BEISPIELE.map(b => h("button", { type: "button", onclick: async () => { await ladeOrte().catch(console.error); const x = sucheAlles(index, orte, b, 1)[0]; if (x) waehle(x); } }, b)));
   $("filter").append(h("option", { value: "" }, "alle"), ...ARTEN_MEHRZAHL.map((a, i) => h("option", { value: i }, a)));

@@ -73,6 +73,29 @@ Eine wirklich unabhängige Quelle für Lobbyausgaben gibt es nicht, alle Veröff
 
 Summe der Stufen auf der Seite des Lobbyregisters nachgerechnet: [DB InfraGO](https://www.lobbyregister.bundestag.de/suche/R001379) 11.137,46 Mio. €, [Bosch](https://www.lobbyregister.bundestag.de/suche/R000999) 1.911,38 Mio. €, [Salzgitter](https://www.lobbyregister.bundestag.de/suche/R002296) 372,67 Mio. €, [RWE](https://www.lobbyregister.bundestag.de/suche/R001655) 180,83 Mio. €, [BASF](https://www.lobbyregister.bundestag.de/suche/R002326) 66,78 Mio. €. Alle stimmen. [meet2respect](https://www.lobbyregister.bundestag.de/suche/R008182) meldet 178,34 Mio. €, davon 178,03 Mio. € in einem Posten. Das ist für eine kleine Gesellschaft unplausibel und auf der Seite gekennzeichnet.
 
+## Großspenden an Parteien (30. Dezember 2026)
+
+Elf Drucksachen mit 243 Spenden gelesen, 227 davon gingen seit Januar 2025 ein. Alle 227 Beträge stehen auch auf der Internetseite des Bundestags. Zwei Eingangstage weichen dort um einen und drei Tage ab, die Seite folgt der Drucksache. Bei einer Spende nennt Drucksache 21/8910 das Jahr 2029, die Internetseite und das Datum der Anzeige zeigen 2026. Von Oktober 2026 an fehlen Spenden, weil dazu noch keine Drucksache vorliegt.
+
+| Partei | Betrag | Eingang | Drucksache | stimmt |
+|---|---|---|---|---|
+| CDU, kleinster Betrag | 35.001 € | 28.01.2025 | 20/15153 | ja |
+| BSW | 35.109,59 € | 19.11.2025 | 21/3536 | ja |
+| Volt | 36.000 € | 07.09.2026 | 21/8910 | ja |
+| AfD, größter Betrag | 2.349.906,62 € | 01.02.2025 | 21/200 | ja |
+| BSW | 2.048.445,21 € | 07.04.2025 | 21/977 | ja |
+| SPD | 1.500.000 € | 06.02.2025 | 21/200 | ja |
+| AfD | 1.500.000 € | 21.01.2025 | 20/15153 | ja |
+| BSW | 1.015.767,12 € | 09.05.2026 | 21/8340 | ja |
+| Grüne, ungefähre Angabe | rund 310.000 € | 13.08.2026 | 21/8910 | ja |
+| SSW | 46.704,15 € | 03.02.2026 | 21/5550 | ja |
+| CDU | 75.000 € | 10.02.2025 | 21/200 | ja |
+| FDP | 50.000 € | 20.01.2025 | 20/15153 | ja |
+
+## Aufträge (30. Dezember 2026)
+
+1.452 Angaben von 226 Organisationen. Zehn zufällige und die drei größten Beträge mit den Seiten des Lobbyregisters verglichen, alle stimmen. Die größten: [CISPA](https://www.lobbyregister.bundestag.de/suche/R001367) mit 53,25 und 12,55 Mio. €, das sind Bund und Saarland als Träger des Forschungszentrums, und [INSM](https://www.lobbyregister.bundestag.de/suche/R002337) mit 5,7 Mio. € von Gesamtmetall.
+
 ## Texte
 
 Ausnahmen von der Eintragungspflicht, Stufen von 10.000 Euro und die Fünfjahresfrist bei früheren Ämtern sind mit der konsolidierten Fassung des Lobbyregistergesetzes (§§ 2 und 3) abgeglichen. Die Meldeschwellen für Einkünfte (mehr als 1.000 Euro im Monat oder 3.000 Euro im Jahr) nennt der [Bundestag](https://www.bundestag.de/abgeordnete/nebentaetigkeit/nebentaetigkeit-213826).

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { fach, mandatFach } from "../docs/rechnen.js";
 import { hole, speichere } from "./holen.mjs";
 import { abgeordnete, finder, verbindungen } from "./abgeordnete.mjs";
-import { auffaellig, auffaelligeZuwendung, berlin, bloecke, eu, treffen, verbinde, vorjahr, zuwendungen } from "./umwandeln.mjs";
+import { auffaellig, auffaelligeZuwendung, berlin, bloecke, eu, nameNorm, treffen, verbinde, vorjahr, zuwendungen } from "./umwandeln.mjs";
 
 const ordner = fileURLToPath(new URL("../docs/daten/", import.meta.url));
 const hand = JSON.parse(await readFile(new URL("zuordnung.json", import.meta.url), "utf8"));
@@ -85,6 +85,22 @@ for (const { zeile, staat } of aktuell.alle) {
 }
 aktuell.alle.sort((a, b) => a.zeile.nr.localeCompare(b.zeile.nr));
 
+// k = Zahl der Auftraggeber, ag = Zahl der beauftragten Agenturen
+const jeNr = new Map(aktuell.alle.map(x => [x.zeile.nr, x.zeile])), agenturen = new Map();
+// Fehlt die R-Nummer, hilft ein gleicher und eindeutiger Name.
+const jeName = new Map();
+for (const { zeile } of aktuell.alle) { const n = nameNorm(zeile.n); jeName.set(n, jeName.has(n) ? null : zeile.nr); }
+const auftraege = aktuell.alle.flatMap(x => x.auftraege).map(([wer, roh, name, ...rest]) => {
+  const nr = jeNr.has(roh) ? roh : jeName.get(nameNorm(name));
+  return nr && nr !== wer ? [wer, nr, null, ...rest] : [wer, null, name, ...rest];
+});
+for (const [wer, nr] of auftraege) if (nr) agenturen.set(nr, (agenturen.get(nr) ?? new Set()).add(wer));
+for (const x of aktuell.alle) {
+  const kunden = new Set(auftraege.filter(a => a[0] === x.zeile.nr).map(a => a[1] ?? a[2])).size;
+  if (kunden) x.zeile.k = kunden;
+  if (agenturen.has(x.zeile.nr)) x.zeile.ag = agenturen.get(x.zeile.nr).size;
+}
+
 // ---------- Brüssel ----------
 const standEu = /<exportDate>(\d{4}-\d{2}-\d{2})/.exec(organisationen)?.[1], gemeldet = Number(/<numberOfIR>(\d+)</.exec(organisationen)?.[1]);
 const alleEu = [...bloecke(organisationen, "interestRepresentative")].map(eu);
@@ -152,6 +168,14 @@ for (const { zeile, vorhaben, empfaenger, staat } of aktuell.alle) if (vorhaben.
   faecher.get(datei)[zeile.nr] = { e: empfaenger, v: vorhaben.map(v => [v.nr, v.titel, v.gesetze.map(g => g.kurz ?? g.titel).filter(Boolean)]), ...(staat?.summe ? { g: staat.liste.slice(0, 5), gn: staat.liste.length } : {}) };
 }
 await schreibeAlle("vorhaben", faecher);
+const wortFaecher = new Map();
+for (const { zeile, worte } of aktuell.alle) if (Object.keys(worte).length) {
+  const datei = `${fach(zeile.nr)}.json`;
+  if (!wortFaecher.has(datei)) wortFaecher.set(datei, {});
+  wortFaecher.get(datei)[zeile.nr] = worte;
+}
+await schreibeAlle("worte", wortFaecher);
+await writeFile(`${ordner}auftraege.json`, "[\n" + auftraege.map(a => JSON.stringify(a)).join(",\n") + "\n]\n");
 const mandatFaecher = new Map();
 for (const x of leute) {
   const datei = `${mandatFach(x.id)}.json`;
@@ -168,7 +192,7 @@ const zahlen = {
   aktive: aktuell.alle.length + aktuell.personen, organisationen: aktuell.alle.length, einzelpersonen: aktuell.personen,
   euGesamt: alleEu.length, euDeutsch: alleEu.filter(e => e.land === "GERMANY").length, verbunden: paare.size, wege,
   vorhaben: aktuell.alle.reduce((s, x) => s + x.vorhaben.length, 0),
-  abgeordnete: leute.length, mitPosten: leute.filter(x => x.l).length, mitZuwendung: aktuell.alle.filter(x => x.staat?.summe).length,
+  abgeordnete: leute.length, mitPosten: leute.filter(x => x.l).length, agenturen: aktuell.alle.filter(x => x.zeile.k).length, auftraege: auftraege.length, mitZuwendung: aktuell.alle.filter(x => x.staat?.summe).length,
 };
 await writeFile(`${ordner}zahlen.json`, JSON.stringify(zahlen, null, 1) + "\n");
 console.log(zahlen);

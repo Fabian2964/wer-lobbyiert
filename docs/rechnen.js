@@ -78,15 +78,26 @@ export function platz(orgs, zeile) {
   return { platz: alle.filter(o => o.b.b > zeile.b).length + 1, von: alle.length };
 }
 
+// ---------- Großspenden ----------
+export function spendenJePartei(spenden) {
+  const m = new Map();
+  for (const s of spenden) {
+    const x = m.get(s.p) ?? m.set(s.p, { p: s.p, b: 0, n: 0, j: {} }).get(s.p), jahr = s.t.slice(0, 4);
+    x.b += s.b; x.n++; x.j[jahr] = (x.j[jahr] ?? 0) + s.b;
+  }
+  return [...m.values()].map(({ j, ...x }) => ({ ...x, jahre: Object.entries(j) })).sort((x, y) => y.b - x.b || x.p.localeCompare(y.p, "de"));
+}
+
 // ---------- Suche ----------
 export const norm = t => t.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 const GEWICHT = o => Math.log10(10 + (o.b?.x ? 0 : o.b?.b ?? 0) + (o.eu[0]?.von ?? 0)) + (o.b?.v ? .5 : 0);
 
+const PARTEI = { "Grüne": ["buendnis 90 die gruenen", "die gruenen"], "Die Linke": ["linke"], "SPD": ["sozialdemokraten"], "BSW": ["buendnis sahra wagenknecht"] };
 const nachname = n => n.replace(/„.*?“ ?/g, "").split(" ").slice(1).join(" ");
 
-export function baueIndex(orgs, themen, leute = [], kreise = []) {
+export function baueIndex(orgs, themen, leute = [], kreise = [], spenden = []) {
   const jeId = new Map(themen.flatMap(t => [[t.id, t], ...(t.k ? [[t.k, t]] : [])]));
   const wege = new Map();
   for (const [wort, ziel] of Object.entries(STICHWORTE)) {
@@ -105,6 +116,8 @@ export function baueIndex(orgs, themen, leute = [], kreise = []) {
     })),
     ...leute.map(a => ({ typ: "a", id: a.id, n: a.n, a, g: 5, worte: [norm(a.n), norm(nachname(a.n)), norm(a.n.split(" ").at(-1))] })),
     ...kreise.map(k => ({ typ: "w", id: k.nr, n: k.n, k, g: 2, worte: [norm(k.n), `wahlkreis ${k.nr}`] })),
+    ...(spenden.length ? [{ typ: "p", id: "alle", n: "Großspenden an Parteien", g: 5, worte: ["grossspenden an parteien", "parteispenden", "spenden", "parteien"] }] : []),
+    ...[...new Set(spenden.map(s => s.p))].map(p => ({ typ: "p", id: p, n: `Großspenden: ${p}`, g: 4, worte: [norm(p), ...(PARTEI[p] ?? []), `grossspenden ${norm(p)}`] })),
   ];
 }
 
