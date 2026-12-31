@@ -86,3 +86,12 @@ test("Einzelheiten und Gesprächspartner", () => {
   assert.equal(gespraech({ a: "g", w: "ENER" }), "Fachabteilung Energie");
   assert.equal(gespraech({ a: "g", w: "NEU" }), "Fachabteilung NEU");
 });
+
+test("Großspenden je Partei, mit Jahren und in der Suche", async () => {
+  const { baueIndex, spendenJePartei, suche } = await import("../docs/rechnen.js");
+  const spenden = [{ p: "Blau", b: 40_000, t: "2025-02-01" }, { p: "Gelb", b: 90_000, t: "2026-02-01" }, { p: "Blau", b: 60_000, t: "2026-03-01" }];
+  assert.deepEqual(spendenJePartei(spenden), [{ p: "Blau", b: 100_000, n: 2, jahre: [["2025", 40_000], ["2026", 60_000]] }, { p: "Gelb", b: 90_000, n: 1, jahre: [["2026", 90_000]] }]);
+  const index = baueIndex([], [], [], [], spenden);
+  assert.equal(suche(index, "Parteispenden")[0].id, "alle");
+  assert.equal(suche(index, "gelb")[0].id, "Gelb");
+});

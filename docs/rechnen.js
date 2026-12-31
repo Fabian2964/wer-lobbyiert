@@ -8,6 +8,9 @@ export const ARTEN_MEHRZAHL = ["Unternehmen", "Wirtschaftsverbände", "Berufsver
 export const FAECHER = 64;
 export const fach = nr => String(Number(nr.slice(1)) % FAECHER).padStart(2, "0");
 
+// Die Posten der Abgeordneten liegen auf 16 Dateien.
+export const mandatFach = id => String(id % 16).padStart(2, "0");
+
 // ---------- Zahlen in Worten ----------
 export const ganz = n => n.toLocaleString("de-DE");
 const mio = n => (n / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 2 });
@@ -75,13 +78,26 @@ export function platz(orgs, zeile) {
   return { platz: alle.filter(o => o.b.b > zeile.b).length + 1, von: alle.length };
 }
 
+// ---------- Großspenden ----------
+export function spendenJePartei(spenden) {
+  const m = new Map();
+  for (const s of spenden) {
+    const x = m.get(s.p) ?? m.set(s.p, { p: s.p, b: 0, n: 0, j: {} }).get(s.p), jahr = s.t.slice(0, 4);
+    x.b += s.b; x.n++; x.j[jahr] = (x.j[jahr] ?? 0) + s.b;
+  }
+  return [...m.values()].map(({ j, ...x }) => ({ ...x, jahre: Object.entries(j) })).sort((x, y) => y.b - x.b || x.p.localeCompare(y.p, "de"));
+}
+
 // ---------- Suche ----------
 export const norm = t => t.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 const GEWICHT = o => Math.log10(10 + (o.b?.x ? 0 : o.b?.b ?? 0) + (o.eu[0]?.von ?? 0)) + (o.b?.v ? .5 : 0);
 
-export function baueIndex(orgs, themen) {
+const PARTEI = { "Grüne": ["buendnis 90 die gruenen", "die gruenen"], "Die Linke": ["linke"], "SPD": ["sozialdemokraten"], "BSW": ["buendnis sahra wagenknecht"] };
+const nachname = n => n.replace(/„.*?“ ?/g, "").split(" ").slice(1).join(" ");
+
+export function baueIndex(orgs, themen, leute = [], kreise = [], spenden = []) {
   const jeId = new Map(themen.flatMap(t => [[t.id, t], ...(t.k ? [[t.k, t]] : [])]));
   const wege = new Map();
   for (const [wort, ziel] of Object.entries(STICHWORTE)) {
@@ -98,6 +114,10 @@ export function baueIndex(orgs, themen) {
       worte: [norm(t.n), ...(t.k ? [norm(t.k), norm(t.k.replace(/ (19|20)\d\d$/, ""))] : []), ...(wege.get(t.id) ?? [])],
       wort: wege.get(t.id),
     })),
+    ...leute.map(a => ({ typ: "a", id: a.id, n: a.n, a, g: 5, worte: [norm(a.n), norm(nachname(a.n)), norm(a.n.split(" ").at(-1))] })),
+    ...kreise.map(k => ({ typ: "w", id: k.nr, n: k.n, k, g: 2, worte: [norm(k.n), `wahlkreis ${k.nr}`] })),
+    ...(spenden.length ? [{ typ: "p", id: "alle", n: "Großspenden an Parteien", g: 5, worte: ["grossspenden an parteien", "parteispenden", "spenden", "parteien"] }] : []),
+    ...[...new Set(spenden.map(s => s.p))].map(p => ({ typ: "p", id: p, n: `Großspenden: ${p}`, g: 4, worte: [norm(p), ...(PARTEI[p] ?? []), `grossspenden ${norm(p)}`] })),
   ];
 }
 
@@ -117,6 +137,54 @@ export function suche(index, eingabe, anzahl = 8) {
     .sort((a, b) => b.p - a.p || a.x.n.localeCompare(b.x.n, "de")).slice(0, anzahl).map(t => t.x);
 }
 
+// ---------- Wohnort ----------
+// Aus [Schlüssel, Name, Lage, [Wahlkreise], [Postleitzahlen]]. Mehr Postleitzahlen bedeuten einen größeren Ort.
+const ohneKlammer = n => n.replace(/ \(.*$/, "");
+const plzZahl = p => p.reduce((s, x) => { const [von, bis = von] = x.split("-"); return s + bis - von + 1; }, 0);
+export const baueOrte = orte => orte.map(([id, n, lage, w, p]) => ({
+  typ: "l", id, n, lage, w, p, g: 3 + Math.min(4, Math.log2(plzZahl(p) + w.length)), worte: [...new Set([norm(n), norm(ohneKlammer(n))])],
+}));
+const hatPlz = (ort, plz) => ort.p.some(x => { const [von, bis = von] = x.split("-"); return plz >= von && plz <= bis; });
+export const istPlz = eingabe => /^\s*\d{5}\s*$/.test(eingabe);
+export const nachPlz = (orte, eingabe) => orte.filter(o => hatPlz(o, eingabe.trim())).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n, "de"));
+
+// Orte und alles andere in einer Liste. Orte bekommen höchstens vier Plätze, damit sie Firmen nicht verdrängen.
+export function sucheAlles(index, orte, eingabe, anzahl = 7) {
+  if (istPlz(eingabe)) return nachPlz(orte, eingabe).slice(0, 12);
+  // Eine Stadt mit genau diesem Namen steht immer oben, auch wenn eine Firma ihn als Kürzel führt.
+  const gefunden = suche(orte, eingabe, 4), stadt = gefunden.find(o => o.g >= 5 && o.worte.includes(norm(eingabe)));
+  const rest = suche([...index, ...gefunden], eingabe, anzahl);
+  return stadt ? [stadt, ...rest.filter(x => x !== stadt)].slice(0, anzahl) : rest;
+}
+
+// Organisationen mit Sitz am Ort, die mit den höchsten Ausgaben zuerst. Bei mehrdeutigen Ortsnamen null.
+export function amOrt(orgs, ort, orte) {
+  const kurz = norm(ohneKlammer(ort.n)), gleich = orte.filter(o => norm(ohneKlammer(o.n)) === kurz);
+  if (gleich.length > 1 && gleich.some(o => o !== ort && o.g >= ort.g)) return null;
+  return [...orgs].filter(o => o.b && [norm(ort.n), kurz].includes(norm(o.b.o ?? ""))).sort((x, y) => geld(y) - geld(x) || x.n.localeCompare(y.n, "de"));
+}
+
+// ---------- Abgeordnete ----------
+export const laeuft = (p, heute) => !p.bis || p.bis >= heute;
+// Organisationen nach Zahl der Abgeordneten mit einem laufenden Posten dort. Was der Bund trägt, fehlt: Dort entsendet das Parlament.
+export function postenRang(verbindungen, orgs, heute, art = null) {
+  const wer = new Map();
+  for (const v of verbindungen) if (v.a === "f" && laeuft(v, heute) && orgs.has(v.nr) && !orgs.get(v.nr).b.bund) wer.set(v.nr, (wer.get(v.nr) ?? new Set()).add(v.m));
+  return [...wer].map(([nr, s]) => ({ o: orgs.get(nr), wert: s.size })).filter(x => art === null || x.o.a === art)
+    .sort((x, y) => y.wert - x.wert || x.o.n.localeCompare(y.o.n, "de"));
+}
+
+// Zahlungen eines Postens in Worten: einmalige je Jahr zusammengezählt, regelmäßige als Spanne.
+export function zahlungen(g) {
+  const jahre = new Map(), takt = { m: [], j: [] };
+  for (const [betrag, rhythmus, jahr] of g) if (rhythmus) takt[rhythmus].push(betrag); else jahre.set(jahr, (jahre.get(jahr) ?? 0) + betrag);
+  const rund = n => ganz(Math.round(n)), von = b => Math.round(Math.min(...b)) === Math.round(Math.max(...b)) ? `${rund(b[0])} €` : `${rund(Math.min(...b))} bis ${rund(Math.max(...b))} €`;
+  return [
+    ...(takt.m.length ? [`${von(takt.m)} im Monat`] : []), ...(takt.j.length ? [`${von(takt.j)} im Jahr`] : []),
+    ...[...jahre].sort((a, b) => (b[0] ?? 0) - (a[0] ?? 0)).map(([jahr, n]) => jahr ? `${jahr}: ${rund(n)} €` : `${rund(n)} €`),
+  ];
+}
+
 // Freie Suche in den Titeln aller Vorhaben. Ergebnis wie eine Themendatei: { nr: [Anzahl, [Titel]] }
 export function sucheVorhaben(faecher, eingabe) {
   const teile = norm(eingabe).split(" ").filter(Boolean), ergebnis = {};
@@ -133,7 +201,7 @@ export function beteiligte(orgs, eintraege) {
   return Object.entries(eintraege).filter(([nr]) => orgs.has(nr)).map(([nr, [anzahl, titel]]) => ({ o: orgs.get(nr), anzahl, titel }))
     .sort((x, y) => geld(y.o) - geld(x.o) || y.anzahl - x.anzahl || x.o.n.localeCompare(y.o.n, "de"));
 }
-const geld = o => o.b.x ? -1 : o.b.b ?? -1;
+const geld = o => !o.b || o.b.x ? -1 : o.b.b ?? -1;
 
 export const DIENSTE = {
   AGRI: "Landwirtschaft", BUDG: "Haushalt", CLIMA: "Klimapolitik", CNECT: "Digitales", COMM: "Kommunikation", COMP: "Wettbewerb",

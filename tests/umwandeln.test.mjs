@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { artBerlin, artEu, auffaellig, berlin, bloecke, entziffere, eu, ministerium, nameNorm, treffen, verbinde } from "../werkzeug/umwandeln.mjs";
+import { artBerlin, artEu, auffaellig, auftraege, berlin, bloecke, entziffere, eu, kuerze, MEDIEN, ministerium, nameNorm, spende, titelRein, treffen, verbinde, worte } from "../werkzeug/umwandeln.mjs";
 
 const eintrag = mehr => ({
   registerNumber: "R000001", accountDetails: { activeLobbyist: true },
@@ -75,4 +75,42 @@ test("Arten und Ministerien", () => {
   assert.equal(ministerium("Bundesministerium für Umwelt, Klimaschutz, Naturschutz und nukleare Sicherheit"), "Umweltministerium");
   assert.equal(ministerium("Bundesministerium für wirtschaftliche Zusammenarbeit und Entwicklung"), "Entwicklungsministerium");
   assert.equal(ministerium("Bundeskanzleramt (BKAmt)"), "Bundeskanzleramt");
+});
+
+test("Forderungen: gekürzte Beschreibung und neueste Stellungnahme", () => {
+  assert.equal(kuerze("Ein kurzer Satz, der weitergeht", 18), "Ein kurzer Satz …");
+  assert.equal(kuerze("Kurz\nund knapp", 50), "Kurz und knapp");
+  assert.equal(titelRein("24.002_Beispielgesetz"), "Beispielgesetz");
+  assert.equal(titelRein("1. Änderung des Beispielgesetzes"), "1. Änderung des Beispielgesetzes");
+  const p = (nr, title, description) => ({ regulatoryProjectNumber: nr, title, description }), s = (nr, pdfUrl) => ({ regulatoryProjectNumber: nr, pdfUrl });
+  assert.deepEqual(worte({
+    regulatoryProjects: { regulatoryProjects: [p("RV1", "A", "Mehr Geld"), p("RV2", "B", "B."), p("RV3", "C", null)] },
+    statements: { statements: [s("RV1", `${MEDIEN}1.pdf`), s("RV1", `${MEDIEN}2.pdf`), s("RV3", "https://fremd.example/x.pdf")] },
+  }), { RV1: ["Mehr Geld", "2.pdf"] });
+});
+
+test("Aufträge: Betrag je Auftraggeber, gleiche Beträge in einem Auftrag bleiben offen", () => {
+  const kunde = (name, to, mehr) => ({ name, financialResourcesReceived: { from: 1, to, lastFiscalYearEnd: "2025-12-31" }, ...mehr });
+  const vertrag = clientOrganizations => ({ description: "Beratung", clients: { clientOrganizations, clientPersons: [{ lastName: "Muster" }] } });
+  assert.deepEqual(auftraege({ registerNumber: "R1", contracts: { contracts: [
+    vertrag([kunde("Eins AG", 50_000)]), vertrag([kunde("Zwei AG", 100_000), kunde("Drei AG", 100_000), kunde("Vier AG", 50_000)]),
+    vertrag([{ referenceName: "Fünf AG", referenceRegisterNumber: "R5", financialResourcesReceived: { to: 0 } }, { referenceName: "Ich selbst", referenceRegisterNumber: "R1" }]),
+  ] } }), [
+    ["R1", null, "Eins AG", 50_000, "2025-12", "Beratung"], ["R1", null, "Zwei AG", null, null, "Beratung"], ["R1", null, "Drei AG", null, null, "Beratung"],
+    ["R1", null, "Vier AG", 50_000, "2025-12", "Beratung"], ["R1", "R5", "Fünf AG", null, null, "Beratung"],
+  ]);
+  assert.deepEqual(auftraege({ registerNumber: "R1" }), []);
+});
+
+test("Großspenden: Organisationen mit Namen, Privatpersonen ohne", () => {
+  const lies = (spender, partei = "CDU", betrag = "50 000,00 Euro", tag = "02.01.2026") => spende([partei, betrag, spender, tag, ""], "21/1", { "Muster 4 GmbH": "R9" });
+  assert.deepEqual(lies("Muster 4 GmbH\nWeg 1\n10000 Ort"), { p: "CDU", b: 50_000, t: "2026-01-02", v: "Muster 4 GmbH", nr: "R9", d: "21/1" });
+  assert.equal(lies("Dr. Erika Muster\nc/o Muster GmbH\nWeg 1").v, null);
+  assert.equal(lies("Dr. Erika Muster, c/o Muster\nHolding GmbH\nWeg 1").v, null);
+  assert.equal(lies("Max Muster\nStiftungsweg 3\nOrt").v, null);
+  assert.equal(lies("Firma Beispiel\nBeteiligungs GmbH\nWeg 1").v, "Beispiel Beteiligungs GmbH");
+  assert.equal(lies("Muster-\nVerband e. V.\nWeg 1").v, "Muster-Verband e. V.");
+  const rund = lies("A B\nWeg 1", "GRÜNE/ BÜNDNIS 90", "circa\n58 750,50 Euro", "9.10./24.10. 2025");
+  assert.deepEqual([rund.p, rund.b, rund.ca, rund.t], ["Grüne", 58_750.5, 1, "2025-10-24"]);
+  assert.throws(() => lies("A", "CDU", "unklar"), /nicht lesbar/);
 });

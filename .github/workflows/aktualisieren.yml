@@ -1,8 +1,8 @@
 name: Daten aktualisieren
-# Lädt täglich neue Daten. Schlägt fehl, wenn Daten einbrechen, zu alt sind oder ein Prüftermin verstrichen ist.
+# Lädt neue Daten, zurzeit nur auf Knopfdruck. Der tägliche Lauf ist auf Fabians Wunsch abgeschaltet.
+# Zum Einschalten unter "on" ergänzen:  schedule: [{ cron: "23 5 * * *" }]
+# Schlägt fehl, wenn Daten einbrechen, zu alt sind oder ein Prüftermin verstrichen ist.
 on:
-  schedule:
-    - cron: "23 5 * * *"
   workflow_dispatch:
 permissions:
   contents: write
